@@ -14,6 +14,7 @@ func withTempStateHome(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	t.Setenv("XDG_STATE_HOME", dir)
+	t.Setenv("OMPT3_ISSUES", "0")
 	return dir
 }
 
@@ -239,6 +240,24 @@ func TestDriftNoticeSharesRateLimit(t *testing.T) {
 	}
 	if strings.Count(out, "contract changed") != 2 {
 		t.Fatalf("banner count in %q", out)
+	}
+}
+
+func TestReportFilesIssueWhenEnabled(t *testing.T) {
+	withTempStateHome(t)
+	t.Setenv("OMPT3_ISSUES", "1")
+	d := New(DoctorOptions{OmpVersion: "18.12.0"})
+	filed := make(chan Drift, 1)
+	d.FileIssue = func(drift Drift, _ *LastGood, _ string) { filed <- drift }
+	drift := Drift{Signature: "settle-missing:18.12.0", Side: "omp", Title: "T", Detail: "D", Sample: map[string]any{}}
+	captureStderr(t, func() { d.Report(drift, ReportOptions{}) })
+	select {
+	case got := <-filed:
+		if got.Signature != drift.Signature {
+			t.Fatalf("filed signature = %q", got.Signature)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("enabled reporter did not invoke FileIssue")
 	}
 }
 
