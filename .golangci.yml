@@ -1,0 +1,32 @@
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  enable:
+    - govet
+    - staticcheck
+    - unused
+    - errcheck
+    - ineffassign
+    - misspell
+    - nolintlint
+    - durationcheck
+    - copyloopvar
+    - rowserrcheck
+    - sqlclosecheck
+  settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    paths:
+      - .ignore$
+      - vendor$
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
