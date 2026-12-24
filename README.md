@@ -34,8 +34,10 @@ golangci-lint run ./...
 ```
 
 The only runtime executable needed is `omp` on `PATH` (or `OMP_PATH`).
-Cross-compile for a release with `GOOS`/`GOARCH`; `-ldflags` can override the
-shim version:
+Releases are built by GitHub Actions when a `v*` tag is pushed. The workflow
+runs CI, cross-compiles `darwin`/`linux` on `arm64`/`amd64`, and publishes
+`.tar.gz` archives plus `checksums.txt` to the GitHub Release. `-ldflags` can
+override the shim version:
 
 ```bash
 go build -ldflags "-X github.com/rmc8/gomp-t3/internal/version.Version=1.8.0" -o gomp-t3 ./cmd/gomp-t3
