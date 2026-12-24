@@ -169,7 +169,7 @@ func (t *SettlementTracker) HandleDownstreamFrame(line string) Result {
 		if t.isSkippedCompaction(line) {
 			return Result{Handled: true, Suppress: true}
 		}
-		endLine := t.renameType(line, "compaction_end")
+		endLine := t.translateCompactionEnd(line)
 		if startLine == nil {
 			return Result{Handled: true, Emit: endLine}
 		}
@@ -181,6 +181,22 @@ func (t *SettlementTracker) HandleDownstreamFrame(line string) Result {
 	}
 
 	return Result{}
+}
+
+// translateCompactionEnd maps an auto_compaction_end to a Pi compaction_end.
+// Successful in-place methods (shake/spotlight) omit result; T3 treats any
+// result-less compaction_end as a failure, so synthesize a result for that
+// case while keeping aborts, skips and errorMessage intact.
+func (t *SettlementTracker) translateCompactionEnd(line string) string {
+	if parsed, ok := decodeObject(line); ok {
+		if parsed["result"] == nil && !truthy(parsed["aborted"]) && !truthy(parsed["skipped"]) && !truthy(parsed["errorMessage"]) {
+			parsed["result"] = map[string]any{"summary": "Context compacted."}
+		}
+		parsed["type"] = "compaction_end"
+		data, _ := json.Marshal(parsed)
+		return string(data) + "\n"
+	}
+	return t.renameType(line, "compaction_end")
 }
 
 func (t *SettlementTracker) isSkippedCompaction(line string) bool {
