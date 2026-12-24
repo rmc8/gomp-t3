@@ -76,6 +76,8 @@ func TestCheckAllPassesWithFakeOmp(t *testing.T) {
 		"[PASS] Contract: get_commands answer",
 		"[PASS] Contract: get_state answer (settle probe fields present)",
 		"[PASS] Contract: get_available_models answer",
+		"[PASS] Contract: get_session_stats answer (session stats present)",
+		"[PASS] Contract: get_last_assistant_text answer (last assistant text answer present)",
 		"[PASS] Contract: shutdown on stdin EOF (exit code 0)",
 		"All checks passed! gomp-t3 is ready for T3 Code.",
 	} {

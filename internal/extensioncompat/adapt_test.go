@@ -67,7 +67,7 @@ func TestAdaptExtensionEqualsAndOtherExtensions(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(filepath.Dir(cachePath), "my-own-extension.ts")); !os.IsNotExist(err) {
 		t.Fatal("other extension copied")
 	}
-	for _, flag := range []string{"-e", "--hook", "--hook="} {
+	for _, flag := range []string{"-e", "-e=", "--hook", "--hook="} {
 		var args []string
 		if strings.HasSuffix(flag, "=") {
 			args = []string{flag + t3}

@@ -29,6 +29,15 @@ type Parsed struct {
 	Delegation Delegation
 }
 
+func isNoToolsFlag(arg string) bool {
+	switch arg {
+	case "--no-tools", "--no-tools=true", "-nt", "-nt=true",
+		"--no-builtin-tools", "--no-builtin-tools=true", "-nbt", "-nbt=true":
+		return true
+	}
+	return false
+}
+
 func appendSystemPrompt(args *[]string, text string) {
 	if text == "" {
 		return
@@ -111,20 +120,24 @@ func ParseArgs(argv []string) (Parsed, error) {
 
 	for i := 0; i < len(argv); i++ {
 		arg := argv[i]
-		if arg == "--mode" {
+		switch {
+		case arg == "--mode":
 			modeFound = true
 			i++ // skip next arg
 			rewritten = append(rewritten, "--mode", "rpc-ui")
-		} else if strings.HasPrefix(arg, "--mode=") {
+		case strings.HasPrefix(arg, "--mode="):
 			modeFound = true
 			rewritten = append(rewritten, "--mode=rpc-ui")
-		} else if arg == "--tools" || strings.HasPrefix(arg, "--tools=") {
+		case arg == "--tools" || arg == "-t" || strings.HasPrefix(arg, "--tools=") || strings.HasPrefix(arg, "-t="):
 			toolsFound = true
+			separate := arg == "--tools" || arg == "-t"
 			var listValue string
-			if arg == "--tools" && i+1 < len(argv) {
+			if separate && i+1 < len(argv) {
 				listValue = argv[i+1]
-			} else {
-				listValue = strings.TrimPrefix(arg, "--tools=")
+			} else if !separate {
+				if eq := strings.Index(arg, "="); eq >= 0 {
+					listValue = arg[eq+1:]
+				}
 			}
 			for _, name := range strings.Split(listValue, ",") {
 				if strings.TrimSpace(name) == "task" {
@@ -132,11 +145,18 @@ func ParseArgs(argv []string) (Parsed, error) {
 				}
 			}
 			rewritten = append(rewritten, arg)
-			if arg == "--tools" && i+1 < len(argv) {
+			if separate && i+1 < len(argv) {
 				i++
 				rewritten = append(rewritten, argv[i])
 			}
-		} else if arg == "--append-system-prompt" || strings.HasPrefix(arg, "--append-system-prompt=") {
+		case arg == "--exclude-tools" || arg == "-xt" || strings.HasPrefix(arg, "--exclude-tools=") || strings.HasPrefix(arg, "-xt="):
+			toolsFound = true
+			rewritten = append(rewritten, arg)
+			if (arg == "--exclude-tools" || arg == "-xt") && i+1 < len(argv) {
+				i++
+				rewritten = append(rewritten, argv[i])
+			}
+		case arg == "--append-system-prompt" || strings.HasPrefix(arg, "--append-system-prompt="):
 			if arg == "--append-system-prompt" {
 				rewritten = append(rewritten, arg)
 				if i+1 < len(argv) {
@@ -146,11 +166,11 @@ func ParseArgs(argv []string) (Parsed, error) {
 			} else {
 				rewritten = append(rewritten, arg)
 			}
-		} else if arg == "--offline" {
+		case arg == "--offline":
 			// Dropped: omp's --offline means something else and T3 uses Pi's
 			// no-provider-connections meaning on discovery probes.
-		} else {
-			if arg == "--no-tools" || arg == "--no-tools=true" {
+		default:
+			if isNoToolsFlag(arg) {
 				noTools = true
 			}
 			rewritten = append(rewritten, arg)

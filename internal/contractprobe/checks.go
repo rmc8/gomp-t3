@@ -17,7 +17,7 @@ func (s *probeSession) runChecks() {
 
 	ready, readyFailure := s.checkReady()
 	if ready == nil {
-		for _, index := range []int{1, 2, 3, 4} {
+		for index := 1; index < len(CheckNames)-1; index++ {
 			s.fail(index, readyFailure)
 		}
 	} else {
@@ -25,9 +25,13 @@ func (s *probeSession) runChecks() {
 		s.sendRequest(probeCommandsID, "get_commands")
 		s.sendRequest(probeStateID, "get_state")
 		s.sendRequest(probeModelsID, "get_available_models")
+		s.sendRequest(probeSessionStatsID, "get_session_stats")
+		s.sendRequest(probeLastTextID, "get_last_assistant_text")
 		s.checkCommands()
 		s.checkState()
 		s.checkModels()
+		s.checkSessionStats()
+		s.checkLastAssistantText()
 	}
 	s.checkShutdown()
 }

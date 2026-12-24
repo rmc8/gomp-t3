@@ -34,6 +34,8 @@ while IFS= read -r line || [ -n "$line" ]; do
     *ompt3-probe-1*) printf '%s\n' '{"type":"response","id":"ompt3-probe-1","success":true,"data":{"commands":[{"name":"context","source":"extension"}]}}';;
     *ompt3-probe-2*) printf '%s\n' '{"type":"response","id":"ompt3-probe-2","success":true,"data":{"isStreaming":false,"isCompacting":false,"queuedMessageCount":0,"pendingMessageCount":0}}';;
     *ompt3-probe-3*) printf '%s\n' '{"type":"response","id":"ompt3-probe-3","success":true,"models":[{"id":"glm-5.3-flash","name":"GLM 5.3 Flash","provider":"zai"}],"data":{"models":[{"id":"glm-5.3-flash","name":"GLM 5.3 Flash","provider":"zai"}]}}';;
+    *ompt3-probe-4*) printf '%s\n' '{"type":"response","id":"ompt3-probe-4","success":true,"data":{"tokens":{"total":0}}}';;
+    *ompt3-probe-5*) printf '%s\n' '{"type":"response","id":"ompt3-probe-5","success":true,"data":{}}';;
   esac
 done
 `
@@ -59,6 +61,12 @@ func TestProbeContractHappyPath(t *testing.T) {
 	if m["get_available_models answer"].Detail == "" || !strings.Contains(m["get_available_models answer"].Detail, "1 models") {
 		t.Fatalf("models detail = %q", m["get_available_models answer"].Detail)
 	}
+	if m["get_session_stats answer"].Detail != "session stats present" {
+		t.Fatalf("stats detail = %q", m["get_session_stats answer"].Detail)
+	}
+	if m["get_last_assistant_text answer"].Detail != "last assistant text answer present" {
+		t.Fatalf("last text detail = %q", m["get_last_assistant_text answer"].Detail)
+	}
 	if !strings.Contains(m["shutdown on stdin EOF"].Detail, "exit code 0") {
 		t.Fatalf("shutdown detail = %q", m["shutdown on stdin EOF"].Detail)
 	}
@@ -74,6 +82,8 @@ while IFS= read -r line || [ -n "$line" ]; do
     *ompt3-probe-1*) printf '%s\n' '{"type":"response","id":"ompt3-probe-1","success":true,"data":{"commands":[{"name":"x","source":"bogus"}]}}';;
     *ompt3-probe-2*) printf '%s\n' '{"type":"response","id":"ompt3-probe-2","success":true,"data":{"isStreaming":false,"isCompacting":false,"queuedMessageCount":0}}';;
     *ompt3-probe-3*) printf '%s\n' '{"type":"response","id":"ompt3-probe-3","success":false}';;
+    *ompt3-probe-4*) printf '%s\n' '{"type":"response","id":"ompt3-probe-4","success":true,"data":{"tokens":{"total":0}}}';;
+    *ompt3-probe-5*) printf '%s\n' '{"type":"response","id":"ompt3-probe-5","success":true,"data":{}}';;
   esac
 done
 `
@@ -100,7 +110,7 @@ func TestProbeContractReadyMissingProtocolVersion(t *testing.T) {
 	if m["ready frame"].OK || m["ready frame"].Detail != "ready frame has no numeric protocolVersion" {
 		t.Fatalf("ready = %+v", m["ready frame"])
 	}
-	for _, name := range CheckNames[1:5] {
+	for _, name := range CheckNames[1 : len(CheckNames)-1] {
 		if m[name].OK || m[name].Detail != "ready frame has no numeric protocolVersion" {
 			t.Errorf("%s = %+v", name, m[name])
 		}

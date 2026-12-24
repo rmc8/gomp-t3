@@ -78,6 +78,8 @@ while IFS= read -r line || [ -n "$line" ]; do
     *get_state*) printf '%s\n' '{"type":"response","id":"ompt3-probe-2","success":true,"data":{"isStreaming":false,"isCompacting":false,"queuedMessageCount":0,"pendingMessageCount":0}}';;
     *get_available_commands*) printf '%s\n' '{"id":"ompt3-cmds-1","type":"response","success":true,"data":{"commands":[{"name":"stats","description":"Stats","source":"builtin"}]}}';;
     *get_commands*) printf '%s\n' '{"type":"response","id":"ompt3-probe-1","success":true,"data":{"commands":[{"name":"context","description":"Show context usage","source":"builtin"}]}}';;
+    *ompt3-probe-4*) printf '%s\n' '{"type":"response","id":"ompt3-probe-4","success":true,"data":{"tokens":{"total":0}}}';;
+    *ompt3-probe-5*) printf '%s\n' '{"type":"response","id":"ompt3-probe-5","success":true,"data":{}}';;
   esac
 done
 `

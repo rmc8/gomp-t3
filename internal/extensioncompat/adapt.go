@@ -58,7 +58,7 @@ func AdaptT3ExtensionArgs(ompArgs []string, options AdaptOptions) (AdaptResult, 
 				hasValue = true
 				valueIndex = i + 1
 			}
-		} else if strings.HasPrefix(arg, "--extension=") || strings.HasPrefix(arg, "--hook=") {
+		} else if strings.HasPrefix(arg, "--extension=") || strings.HasPrefix(arg, "--hook=") || strings.HasPrefix(arg, "-e=") {
 			eq := strings.Index(arg, "=")
 			tokenPrefix = arg[:eq+1]
 			value = arg[eq+1:]

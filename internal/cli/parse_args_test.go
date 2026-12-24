@@ -97,6 +97,14 @@ func TestParseArgsDelegationDefaults(t *testing.T) {
 	if slices.Contains(noTools.OmpArgs, "--tools") || slices.Contains(noTools.OmpArgs, "--extension") {
 		t.Fatalf("--no-tools launch got injected args: %v", noTools.OmpArgs)
 	}
+	// Explicit --no-tools=false is a normal launch and keeps policy + default tools.
+	noToolsFalse, err := ParseArgs([]string{"--mode", "rpc", "--no-tools=false"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !noToolsFalse.Delegation.InjectedTools || !slices.Contains(noToolsFalse.OmpArgs, "--extension") {
+		t.Fatalf("--no-tools=false dropped policy/tools: %v", noToolsFalse.OmpArgs)
+	}
 }
 
 func TestParseArgsRefusesNoToolsWithTaskWhilePolicyActive(t *testing.T) {
@@ -110,6 +118,12 @@ func TestParseArgsRefusesNoToolsWithTaskWhilePolicyActive(t *testing.T) {
 		{"--no-tools", "--tools=read,task"},
 		{"--no-tools", "--tools", "read", "--tools", "bash,task"},
 		{"--no-tools", "--tools", "read, task"},
+		{"--no-tools", "-t", "read,task"},
+		{"--no-tools", "-t=read,task"},
+		{"-nt", "--tools", "read,task"},
+		{"-nt=true", "-t=read,task"},
+		{"--no-builtin-tools", "--tools=read,task"},
+		{"-nbt", "--tools", "read,task"},
 	} {
 		if _, err := ParseArgs(argv); err == nil || !strings.Contains(err.Error(), "--no-tools cannot enforce the subagent model policy") {
 			t.Errorf("ParseArgs(%v) should refuse: %v", argv, err)
@@ -133,7 +147,16 @@ func TestParseArgsExplicitToolsPreserved(t *testing.T) {
 	t.Setenv("OMPT3_SUBAGENT_ALLOWED_MODELS", "")
 	t.Setenv("OMPT3_SUBAGENT_DISALLOWED_MODELS", "")
 	t.Setenv("OMPT3_MAX_SUBAGENTS", "")
-	for _, argv := range [][]string{{"--tools", "read,missing"}, {"--tools=read,missing"}} {
+	for _, argv := range [][]string{
+		{"--tools", "read,missing"},
+		{"--tools=read,missing"},
+		{"-t", "read,missing"},
+		{"-t=read,missing"},
+		{"--exclude-tools", "missing"},
+		{"--exclude-tools=missing"},
+		{"-xt", "missing"},
+		{"-xt=missing"},
+	} {
 		p, err := ParseArgs(argv)
 		if err != nil {
 			t.Fatal(err)
@@ -143,7 +166,8 @@ func TestParseArgsExplicitToolsPreserved(t *testing.T) {
 		}
 		found := false
 		for _, a := range p.OmpArgs {
-			if a == "--tools" || strings.HasPrefix(a, "--tools=") {
+			if a == "--tools" || strings.HasPrefix(a, "--tools=") || a == "-t" || strings.HasPrefix(a, "-t=") ||
+				a == "--exclude-tools" || strings.HasPrefix(a, "--exclude-tools=") || a == "-xt" || strings.HasPrefix(a, "-xt=") {
 				found = true
 			}
 		}

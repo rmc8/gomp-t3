@@ -133,19 +133,67 @@ func (s *probeSession) checkModels() {
 	s.record(4, true, fmt.Sprintf("%d models, %.1f KB", len(models), float64(bytes)/1024))
 }
 
+func (s *probeSession) checkSessionStats() {
+	outcome := s.st.waitFor(func(f map[string]any) bool {
+		return f["type"] == "response" && f["id"] == probeSessionStatsID
+	}, s.timeout, s.deadline)
+	if outcome.entry == nil {
+		s.fail(5, s.waitFailureBase(outcome))
+		return
+	}
+	frame := outcome.entry.frame
+	success, _ := frame["success"].(bool)
+	if !success {
+		s.fail(5, "get_session_stats answer reports success !== true")
+		return
+	}
+	data, ok := frame["data"].(map[string]any)
+	if !ok || data == nil {
+		s.fail(5, "get_session_stats answer has no data object")
+		return
+	}
+	if _, ok := data["tokens"].(map[string]any); !ok {
+		s.fail(5, "get_session_stats data has no tokens object")
+		return
+	}
+	s.record(5, true, "session stats present")
+}
+
+func (s *probeSession) checkLastAssistantText() {
+	outcome := s.st.waitFor(func(f map[string]any) bool {
+		return f["type"] == "response" && f["id"] == probeLastTextID
+	}, s.timeout, s.deadline)
+	if outcome.entry == nil {
+		s.fail(6, s.waitFailureBase(outcome))
+		return
+	}
+	frame := outcome.entry.frame
+	success, _ := frame["success"].(bool)
+	if !success {
+		s.fail(6, "get_last_assistant_text answer reports success !== true")
+		return
+	}
+	if data, ok := frame["data"].(map[string]any); !ok || data == nil {
+		s.fail(6, "get_last_assistant_text answer has no data object")
+		return
+	}
+	s.record(6, true, "last assistant text answer present")
+}
+
 func (s *probeSession) checkShutdown() {
+	index := len(CheckNames) - 1
 	if s.inW != nil {
 		_ = s.inW.Close()
 	}
 	if s.spawnErr != nil {
-		s.fail(5, s.spawnErr.Error())
+		s.fail(index, s.spawnErr.Error())
 		return
 	}
 	s.st.mu.Lock()
 	exitNow := s.st.exit
 	s.st.mu.Unlock()
 	if exitNow != nil {
-		s.applyExit(5, *exitNow)
+		s.applyExit(index, *exitNow)
 		return
 	}
 	bound := time.Until(s.deadline)
@@ -153,7 +201,7 @@ func (s *probeSession) checkShutdown() {
 		bound = s.timeout
 	}
 	if bound <= 0 {
-		s.fail(5, "timed out after 0 ms")
+		s.fail(index, "timed out after 0 ms")
 		return
 	}
 	timer := time.NewTimer(bound)
@@ -169,11 +217,11 @@ func (s *probeSession) checkShutdown() {
 		if ms < 0 {
 			ms = 0
 		}
-		s.fail(5, fmt.Sprintf("timed out after %d ms", ms))
+		s.fail(index, fmt.Sprintf("timed out after %d ms", ms))
 		return
 	}
 	s.st.mu.Lock()
 	info := *s.st.exit
 	s.st.mu.Unlock()
-	s.applyExit(5, info)
+	s.applyExit(index, info)
 }

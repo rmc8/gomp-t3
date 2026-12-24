@@ -18,20 +18,24 @@ const (
 // CommandSources is Pi's source enum for slash commands.
 var CommandSources = []string{"extension", "prompt", "skill"}
 
-// CheckNames are the six contract promises reported in order.
+// CheckNames are the eight contract promises reported in order.
 var CheckNames = []string{
 	"ready frame",
 	"subagent subscription accepted",
 	"get_commands answer",
 	"get_state answer",
 	"get_available_models answer",
+	"get_session_stats answer",
+	"get_last_assistant_text answer",
 	"shutdown on stdin EOF",
 }
 
 const (
-	probeCommandsID = "ompt3-probe-1"
-	probeStateID    = "ompt3-probe-2"
-	probeModelsID   = "ompt3-probe-3"
+	probeCommandsID     = "ompt3-probe-1"
+	probeStateID        = "ompt3-probe-2"
+	probeModelsID       = "ompt3-probe-3"
+	probeSessionStatsID = "ompt3-probe-4"
+	probeLastTextID     = "ompt3-probe-5"
 )
 
 // Result is one contract check outcome.
