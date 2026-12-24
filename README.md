@@ -43,14 +43,20 @@ override the shim version:
 go build -ldflags "-X github.com/rmc8/gomp-t3/internal/version.Version=1.8.0" -o gomp-t3 ./cmd/gomp-t3
 ```
 
-Homebrew packaging: the source builds with the standard Go toolchain. Publish a
-formula in the tap for a release tag; the `update` command reports
-`brew upgrade rmc8/gomp-t3/gomp-t3`.
+Homebrew is the primary install channel:
+
+```bash
+brew install rmc8/gomp-t3/gomp-t3
+```
+
+The formula lives in the `rmc8/homebrew-gomp-t3` tap and is updated to the
+latest GitHub Release by the tap's scheduled workflow. The `update` command
+reports `brew upgrade rmc8/gomp-t3/gomp-t3` when installed via Homebrew.
 
 ## Setup in T3 Code
 
 1. Open **Settings** -> **Providers** -> **Pi**.
-2. Set **Binary Path** to `gomp-t3` (or the absolute path from `which gomp-t3`).
+2. Set **Binary Path** to the absolute path from `which gomp-t3` (for example `/opt/homebrew/bin/gomp-t3`).
 3. Leave **Arguments** blank. The shim defaults to `--mode rpc-ui`.
 4. Click **Refresh** to populate models, then send a message.
 
