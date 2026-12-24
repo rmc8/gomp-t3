@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/gomp-t3.svg" alt="gomp-t3 logo" width="96" height="96">
+</p>
+
 # gomp-t3
 
 Go rewrite of `omp-t3`: an out-of-process stdio RPC translator that lets

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="gomp-t3 pixel mark">
+  <style>
+    :root { color: #1f2328; }
+    @media (prefers-color-scheme: dark) {
+      :root { color: #f0f6fc; }
+    }
+  </style>
+  <path fill="currentColor" d="M 28 48 H 188 V 128 H 148 V 88 H 108 V 168 H 68 V 88 H 28 Z M 188 128 H 228 V 208 H 188 Z" />
+</svg>
