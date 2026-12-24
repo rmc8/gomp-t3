@@ -8,6 +8,10 @@ import (
 )
 
 func (P *Pipeline) handleDownstream(line string) {
+	line, visible := visibleMessageLine(line)
+	if !visible {
+		return
+	}
 	trimmed := strings.TrimSpace(line)
 	P.mu.Lock()
 	defer P.mu.Unlock()
